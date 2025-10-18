@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>火车模拟游戏</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="game-container">
+        <!-- 顶部按钮区域 -->
+        <div class="button-area">
+            <button id="detectTrain" class="btn detect-btn">检测火车</button>
+            <button id="startGame" class="btn start-btn">开始游戏</button>
+            <button id="restartGame" class="btn restart-btn">重新游戏</button>
+        </div>
+
+        <!-- 游戏区域 -->
+        <div class="game-area">
+            <!-- 火车图标区域 -->
+            <div class="train-source">
+                <div id="trainIcon" class="train-icon" draggable="true">
+                    🚂
+                </div>
+                <p>拖拽火车到放置轨道</p>
+            </div>
+
+            <!-- 轨道区域 -->
+            <div class="tracks-container">
+                <!-- 放置轨道 -->
+                <div class="track placement-track" id="placementTrack">
+                    <h3>放置轨道</h3>
+                    <div class="track-line"></div>
+                </div>
+
+                <!-- 行驶轨道 -->
+                <div class="track running-track" id="runningTrack">
+                    <h3>行驶轨道</h3>
+                    <div class="track-line"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 弹窗 -->
+        <div id="distanceModal" class="modal">
+            <div class="modal-content">
+                <h3>设置行驶距离</h3>
+                <input type="number" id="distanceInput" placeholder="请输入行驶距离" min="1" max="100">
+                <div class="modal-buttons">
+                    <button id="confirmDistance" class="btn confirm-btn">确认</button>
+                    <button id="cancelDistance" class="btn cancel-btn">取消</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 步骤提示 -->
+        <div id="stepIndicator" class="step-indicator">
+            <span id="stepText">步骤: 0</span>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
