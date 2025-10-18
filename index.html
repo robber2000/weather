@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>火车模拟游戏</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="game-container">
+        <!-- 控制按钮 -->
+        <div class="controls">
+            <button id="detectBtn" class="btn detect-btn">检测火车</button>
+            <button id="startBtn" class="btn start-btn">开始游戏</button>
+            <button id="resetBtn" class="btn reset-btn">重新游戏</button>
+        </div>
+
+        <!-- 火车图标 -->
+        <div class="train-icon" id="trainIcon" draggable="true">
+            🚂
+        </div>
+
+        <!-- 游戏区域 -->
+        <div class="game-area">
+            <!-- 放置轨道 -->
+            <div class="track placement-track" id="placementTrack">
+                <div class="track-label">放置轨道</div>
+                <div class="track-line"></div>
+            </div>
+
+            <!-- 行驶轨道 -->
+            <div class="track running-track" id="runningTrack">
+                <div class="track-label">行驶轨道</div>
+                <div class="track-line"></div>
+                <div class="running-train" id="runningTrain">🚂</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 距离输入弹窗 -->
+    <div class="modal" id="distanceModal">
+        <div class="modal-content">
+            <h3>设置行驶距离</h3>
+            <input type="number" id="distanceInput" placeholder="请输入行驶距离" min="1" max="100">
+            <div class="modal-buttons">
+                <button id="confirmBtn" class="btn">确认</button>
+                <button id="cancelBtn" class="btn">取消</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
