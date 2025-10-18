@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>火车模拟游戏</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .title {
+            color: white;
+            font-size: 32px;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        button {
+            padding: 12px 24px;
+            font-size: 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 8px rgba(0,0,0,0.3);
+        }
+
+        #detectBtn {
+            background: #f093fb;
+            color: white;
+        }
+
+        #startBtn {
+            background: #4facfe;
+            color: white;
+        }
+
+        #restartBtn {
+            background: #43e97b;
+            color: white;
+        }
+
+        .game-container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            flex: 1;
+        }
+
+        .train-icon-section {
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .train-icon-label {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .train-icon {
+            display: inline-block;
+            width: 80px;
+            height: 60px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border-radius: 10px;
+            cursor: grab;
+            position: relative;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            transition: transform 0.2s;
+        }
+
+        .train-icon:active {
+            cursor: grabbing;
+        }
+
+        .train-icon:hover {
+            transform: scale(1.05);
+        }
+
+        .train-icon::before {
+            content: '🚂';
+            position: absolute;
+            font-size: 40px;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .track-section {
+            margin-bottom: 40px;
+        }
+
+        .track-label {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .track {
+            position: relative;
+            height: 100px;
+            background: linear-gradient(to bottom, #e0e0e0 0%, #e0e0e0 45%, #333 45%, #333 55%, #e0e0e0 55%, #e0e0e0 100%);
+            border-radius: 10px;
+            border: 3px solid #666;
+            overflow: visible;
+        }
+
+        .track::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: repeating-linear-gradient(
+                to right,
+                #666 0px,
+                #666 20px,
+                transparent 20px,
+                transparent 40px
+            );
+            transform: translateY(-50%);
+        }
+
+        .placed-train {
+            position: absolute;
+            width: 80px;
+            height: 60px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border-radius: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            color: white;
+            font-weight: bold;
+        }
+
+        .placed-train::before {
+            content: '🚂';
+            font-size: 30px;
+        }
+
+        .placed-train .distance {
+            position: absolute;
+            bottom: -25px;
+            background: #4facfe;
+            padding: 3px 8px;
+            border-radius: 5px;
+            font-size: 11px;
+            white-space: nowrap;
+        }
+
+        .placed-train .step-indicator {
+            position: absolute;
+            top: -30px;
+            background: #43e97b;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 14px;
+            font-weight: bold;
+            animation: pulse 0.5s ease-in-out;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
+        .moving-train {
+            position: absolute;
+            width: 80px;
+            height: 60px;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            border-radius: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            left: -100px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+        }
+
+        .moving-train::before {
+            content: '🚂';
+            font-size: 35px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 15% auto;
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            animation: slideDown 0.3s;
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-content h2 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .modal-content input {
+            width: 100%;
+            padding: 12px;
+            font-size: 16px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .modal-content input:focus {
+            outline: none;
+            border-color: #4facfe;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .modal-buttons button {
+            padding: 10px 20px;
+        }
+
+        .drop-zone {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            border: 3px dashed transparent;
+            border-radius: 10px;
+            transition: all 0.3s;
+        }
+
+        .drop-zone.drag-over {
+            border-color: #4facfe;
+            background: rgba(79, 172, 254, 0.1);
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="title">🚂 火车模拟游戏</div>
+        <div class="buttons">
+            <button id="startBtn">开始游戏</button>
+            <button id="restartBtn">重新游戏</button>
+            <button id="detectBtn">检测火车</button>
+        </div>
+    </div>
+
+    <div class="game-container">
+        <div class="train-icon-section">
+            <div class="train-icon-label">拖动火车图标到放置轨道</div>
+            <div class="train-icon" draggable="true"></div>
+        </div>
+
+        <div class="track-section">
+            <div class="track-label">放置轨道（拖放火车到此处）</div>
+            <div class="track" id="placementTrack">
+                <div class="drop-zone"></div>
+            </div>
+        </div>
+
+        <div class="track-section">
+            <div class="track-label">行驶轨道</div>
+            <div class="track" id="movementTrack"></div>
+        </div>
+    </div>
+
+    <!-- Modal for distance input -->
+    <div id="distanceModal" class="modal">
+        <div class="modal-content">
+            <h2>输入行驶距离</h2>
+            <input type="number" id="distanceInput" placeholder="请输入距离（米）" min="1">
+            <div class="modal-buttons">
+                <button onclick="cancelDistance()" style="background: #ccc; color: #333;">取消</button>
+                <button onclick="confirmDistance()" style="background: #4facfe; color: white;">确认</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let trains = [];
+        let currentDragPosition = null;
+        let gameRunning = false;
+        let currentStep = 0;
+
+        // Drag and drop functionality
+        document.querySelectorAll('.train-icon').forEach(icon => {
+            icon.addEventListener('dragstart', handleDragStart);
+        });
+
+        const placementTrack = document.getElementById('placementTrack');
+        const dropZone = placementTrack.querySelector('.drop-zone');
+
+        dropZone.addEventListener('dragover', handleDragOver);
+        dropZone.addEventListener('drop', handleDrop);
+        dropZone.addEventListener('dragleave', handleDragLeave);
+
+        function handleDragStart(e) {
+            e.dataTransfer.effectAllowed = 'copy';
+        }
+
+        function handleDragOver(e) {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'copy';
+            dropZone.classList.add('drag-over');
+        }
+
+        function handleDragLeave(e) {
+            dropZone.classList.remove('drag-over');
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            dropZone.classList.remove('drag-over');
+
+            if (gameRunning) {
+                alert('游戏进行中，无法放置火车！');
+                return;
+            }
+
+            const rect = placementTrack.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            currentDragPosition = x;
+
+            // Show modal
+            document.getElementById('distanceModal').style.display = 'block';
+            document.getElementById('distanceInput').value = '';
+            document.getElementById('distanceInput').focus();
+        }
+
+        function cancelDistance() {
+            document.getElementById('distanceModal').style.display = 'none';
+            currentDragPosition = null;
+        }
+
+        function confirmDistance() {
+            const distance = document.getElementById('distanceInput').value;
+            if (!distance || distance <= 0) {
+                alert('请输入有效的距离！');
+                return;
+            }
+
+            // Create placed train
+            const train = {
+                position: currentDragPosition,
+                distance: parseInt(distance),
+                element: null
+            };
+
+            const trainElement = document.createElement('div');
+            trainElement.className = 'placed-train';
+            trainElement.style.left = `${currentDragPosition}px`;
+            
+            const distanceLabel = document.createElement('div');
+            distanceLabel.className = 'distance';
+            distanceLabel.textContent = `${distance}米`;
+            trainElement.appendChild(distanceLabel);
+
+            placementTrack.appendChild(trainElement);
+            train.element = trainElement;
+            trains.push(train);
+
+            // Sort trains by position
+            trains.sort((a, b) => a.position - b.position);
+
+            document.getElementById('distanceModal').style.display = 'none';
+            currentDragPosition = null;
+        }
+
+        // Start game
+        document.getElementById('startBtn').addEventListener('click', startGame);
+
+        async function startGame() {
+            if (trains.length === 0) {
+                alert('请先放置火车！');
+                return;
+            }
+
+            if (gameRunning) {
+                alert('游戏已在进行中！');
+                return;
+            }
+
+            gameRunning = true;
+            currentStep = 0;
+
+            const movementTrack = document.getElementById('movementTrack');
+            const movingTrain = document.createElement('div');
+            movingTrain.className = 'moving-train';
+            movementTrack.appendChild(movingTrain);
+
+            let currentPosition = 0;
+
+            for (let i = 0; i < trains.length; i++) {
+                currentStep = i + 1;
+                const train = trains[i];
+                const targetPosition = train.position;
+
+                // Show step indicator on placement train
+                const stepIndicator = document.createElement('div');
+                stepIndicator.className = 'step-indicator';
+                stepIndicator.textContent = `步骤 ${currentStep}`;
+                train.element.appendChild(stepIndicator);
+
+                // Animate moving train
+                await animateTrain(movingTrain, currentPosition, targetPosition, train.distance);
+                currentPosition = targetPosition;
+
+                // Remove step indicator after a delay
+                await new Promise(resolve => setTimeout(resolve, 500));
+                stepIndicator.remove();
+            }
+
+            // Move train off screen
+            await animateTrain(movingTrain, currentPosition, movementTrack.offsetWidth + 100, 500);
+            movingTrain.remove();
+
+            gameRunning = false;
+            alert('游戏结束！所有火车已完成行驶。');
+        }
+
+        function animateTrain(trainElement, startPos, endPos, distance) {
+            return new Promise(resolve => {
+                const duration = Math.abs(distance) * 10; // 10ms per meter
+                const startTime = Date.now();
+
+                function animate() {
+                    const elapsed = Date.now() - startTime;
+                    const progress = Math.min(elapsed / duration, 1);
+                    const currentPos = startPos + (endPos - startPos) * progress;
+
+                    trainElement.style.left = `${currentPos}px`;
+
+                    if (progress < 1) {
+                        requestAnimationFrame(animate);
+                    } else {
+                        resolve();
+                    }
+                }
+
+                animate();
+            });
+        }
+
+        // Restart game
+        document.getElementById('restartBtn').addEventListener('click', restartGame);
+
+        function restartGame() {
+            if (gameRunning) {
+                alert('请等待当前游戏结束！');
+                return;
+            }
+
+            // Remove all placed trains
+            trains.forEach(train => {
+                if (train.element) {
+                    train.element.remove();
+                }
+            });
+            trains = [];
+
+            // Remove any moving trains
+            document.querySelectorAll('.moving-train').forEach(train => train.remove());
+
+            currentStep = 0;
+            alert('游戏已重置！');
+        }
+
+        // Detect trains
+        document.getElementById('detectBtn').addEventListener('click', detectTrains);
+
+        function detectTrains() {
+            if (trains.length === 0) {
+                alert('当前没有火车！');
+                return;
+            }
+
+            let message = `检测到 ${trains.length} 辆火车：\n\n`;
+            trains.forEach((train, index) => {
+                message += `火车 ${index + 1}：位置 ${Math.round(train.position)}px，距离 ${train.distance}米\n`;
+            });
+
+            alert(message);
+        }
+
+        // Allow Enter key to confirm distance
+        document.getElementById('distanceInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                confirmDistance();
+            }
+        });
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('distanceModal');
+            if (event.target === modal) {
+                cancelDistance();
+            }
+        }
+    </script>
+</body>
+</html>
