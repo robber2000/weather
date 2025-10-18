@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>火车行驶小游戏</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header class="toolbar" aria-label="工具栏">
+      <div class="left-buttons">
+        <button id="btn-start" class="btn primary" type="button" aria-label="开始游戏">开始游戏</button>
+        <button id="btn-reset" class="btn" type="button" aria-label="重新游戏">重新游戏</button>
+      </div>
+      <div class="right-buttons">
+        <button id="btn-detect" class="btn warn" type="button" aria-label="检测火车">检测火车</button>
+      </div>
+    </header>
+
+    <main class="stage" aria-label="游戏舞台">
+      <section class="tracks" aria-label="轨道区域">
+        <div class="track running" id="running-track" aria-label="行驶轨道">
+          <div id="running-train" class="train running-train hidden" aria-hidden="true" role="img" aria-label="行驶中的火车"></div>
+        </div>
+        <div class="track placement" id="placement-track" aria-label="放置轨道" data-dropzone="true"></div>
+      </section>
+
+      <section class="palette" aria-label="火车图标调色板">
+        <div class="palette-title">拖动火车图标到下方放置轨道</div>
+        <div id="train-icon" class="train icon" role="button" aria-label="火车图标，可拖动" tabindex="0"></div>
+      </section>
+    </main>
+
+    <!-- 距离输入弹窗 -->
+    <div id="modal-overlay" class="modal-overlay hidden" aria-hidden="true" tabindex="-1">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <h2 id="modal-title">设置行驶距离</h2>
+        <div class="modal-body">
+          <label for="distance-input">请输入行驶距离：</label>
+          <input id="distance-input" type="number" inputmode="decimal" min="0" step="1" placeholder="例如：100" />
+        </div>
+        <div class="modal-actions">
+          <button id="modal-cancel" class="btn" type="button">取消</button>
+          <button id="modal-ok" class="btn primary" type="button">确定</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 检测结果弹窗 -->
+    <div id="detect-overlay" class="modal-overlay hidden" aria-hidden="true" tabindex="-1">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="detect-title">
+        <h2 id="detect-title">检测结果</h2>
+        <div id="detect-body" class="modal-body"></div>
+        <div class="modal-actions">
+          <button id="detect-close" class="btn primary" type="button">关闭</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="./main.js"></script>
+  </body>
+</html>

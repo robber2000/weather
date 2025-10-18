@@ -1,0 +1,153 @@
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, "Noto Sans", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  color: #1f2937;
+  background: #f7fafc;
+}
+
+/* Buttons */
+.btn {
+  appearance: none;
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  color: #0f172a;
+  padding: 8px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: background 120ms ease, transform 80ms ease;
+}
+.btn:hover { background: #f1f5f9; }
+.btn:active { transform: translateY(1px); }
+.btn.primary { background: #2563eb; color: #fff; border-color: #1d4ed8; }
+.btn.primary:hover { background: #1d4ed8; }
+.btn.warn { background: #f59e0b; color: #111827; border-color: #d97706; }
+.btn.warn:hover { background: #d97706; color: #fff; }
+
+/* Toolbar */
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  background: #ffffffcc;
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid #e5e7eb;
+}
+.left-buttons, .right-buttons { display: flex; align-items: center; gap: 8px; }
+
+/* Stage */
+.stage {
+  max-width: 1100px;
+  margin: 16px auto 40px;
+  padding: 0 16px;
+}
+
+.tracks { display: grid; gap: 36px; margin-top: 10px; }
+.track {
+  position: relative;
+  height: 120px;
+  border-radius: 12px;
+  background: linear-gradient(#a3a3a3 14px, transparent 14px) 0 52px / 100% 24px no-repeat;
+  border: 2px solid #e5e7eb;
+  background-color: #fdfdfd;
+  overflow: hidden;
+}
+.track::before {
+  content: '';
+  position: absolute;
+  left: 0; right: 0; top: 58px; height: 4px;
+  background: repeating-linear-gradient(90deg, #6b7280 0 40px, #374151 40px 80px);
+  opacity: 0.5;
+}
+.track::after {
+  content: '';
+  position: absolute;
+  left: 0; right: 0; top: 56px; height: 8px;
+  background: #111827;
+  border-radius: 2px;
+}
+.track.running { background-color: #f9fafb; }
+.track.placement { background-color: #fefce8; }
+
+/* Palette */
+.palette { margin-top: 20px; display: grid; gap: 10px; }
+.palette-title { color: #6b7280; font-size: 14px; }
+
+/* Train visuals */
+.train {
+  position: absolute;
+  width: 64px;
+  height: 36px;
+  transform: translateX(0);
+  user-select: none;
+  touch-action: none;
+}
+.train .body {
+  position: absolute; left: 0; right: 0; top: 8px; bottom: 6px;
+  background: linear-gradient(180deg, #60a5fa, #3b82f6);
+  border: 2px solid #1e40af;
+  border-radius: 6px;
+}
+.train .cab {
+  position: absolute; left: 4px; top: -8px; width: 26px; height: 20px;
+  background: linear-gradient(180deg, #93c5fd, #60a5fa);
+  border: 2px solid #1e40af; border-bottom: 0; border-radius: 6px 6px 0 0;
+}
+.train .window { position: absolute; left: 8px; top: -4px; width: 10px; height: 10px; background: #e5f0ff; border-radius: 2px; border: 1px solid #1e40af; }
+.train .wheel { position: absolute; bottom: -6px; width: 12px; height: 12px; background: #111827; border: 2px solid #6b7280; border-radius: 50%; }
+.train .wheel.w1 { left: 10px; }
+.train .wheel.w2 { right: 10px; }
+
+.train .label {
+  position: absolute; bottom: -26px; left: 50%; transform: translateX(-50%);
+  font-size: 12px; color: #374151; background: #ffffff; padding: 2px 6px; border: 1px solid #e5e7eb; border-radius: 6px; white-space: nowrap;
+}
+.train .step-badge {
+  position: absolute; top: -28px; left: 50%; transform: translate(-50%, 0);
+  font-size: 12px; color: #111827; background: #fde68a; border: 1px solid #f59e0b;
+  padding: 2px 6px; border-radius: 999px; white-space: nowrap; box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+}
+.train.highlight .body { outline: 3px solid #f59e0b; }
+
+/* Running train stays within running track */
+.running-train { top: 42px; left: 0; }
+
+/* Icon in palette */
+.train.icon {
+  position: relative; /* not absolute inside palette */
+  width: 64px; height: 36px;
+}
+.palette #train-icon { cursor: grab; }
+.palette #train-icon:active { cursor: grabbing; }
+
+/* Ghost preview when dragging */
+.drag-ghost {
+  position: fixed; pointer-events: none; opacity: 0.8; transform: translate(-50%, -50%);
+  z-index: 1000;
+}
+
+/* Modal */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.35);
+  display: grid; place-items: center;
+}
+.modal-overlay.hidden { display: none; }
+.modal {
+  width: min(92vw, 420px); background: #fff; border-radius: 12px; padding: 16px; border: 1px solid #e5e7eb;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+}
+.modal h2 { margin: 6px 2px 10px; font-size: 18px; }
+.modal-body { display: grid; gap: 10px; }
+.modal-body input { padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; }
+.modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 12px; }
+
+/* Utils */
+.hidden { display: none !important; }
+.flex { display: flex; }
